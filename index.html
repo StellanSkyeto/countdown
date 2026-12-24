@@ -1,219 +1,525 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Happy New Year Countdown</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts for Ultra-Condensed look -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>New Year 2027 Countdown</title>
   <style>
-    /* Font tùy chỉnh mô phỏng đúng typography trong thiết kế */
-    .font-condensed {
-      font-family: 'Oswald', sans-serif;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      color: #ffffff;
+      font-family: 'Arial Rounded MT Bold', Arial, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    #viewport {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #stage {
+      position: relative;
+      width: 800px;
+      height: 600px;
+      flex-shrink: 0;
+      background: #2b2f3a url('background.png') no-repeat center/cover;
+      transform-origin: center center;
+      overflow: hidden;
+      border: 3px solid #111827;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 36px;
+    }
+
+    /* Sau 24 giờ kể từ giao thừa 2027: không có trang trí nền, chuyển sang đếm 2028 */
+    #stage.plain-2028 {
+      background: #14171f;
+    }
+
+    #stage.plain-2028 #fwCanvas,
+    #stage.plain-2028 .characters-row {
+      display: none;
+    }
+
+    #fwCanvas {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    @keyframes lowFpsHop {
+      0%, 100% { transform: translateY(0px); }
+      25% { transform: translateY(-4px); }
+      50% { transform: translateY(0px); }
+      75% { transform: translateY(-2px); }
+    }
+
+    @keyframes lowFpsTilt {
+      0%, 49% { transform: rotate(0deg); }
+      50%, 100% { transform: rotate(-1.5deg); }
+    }
+
+    .anim-hop {
+      animation: lowFpsHop 0.9s steps(4, end) infinite;
+    }
+
+    .anim-tilt {
+      animation: lowFpsTilt 0.8s steps(2, end) infinite;
+    }
+
+    .content-wrapper {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    h1.ny-title {
+      font-size: 50px;
+      font-weight: 900;
+      letter-spacing: 3px;
       text-transform: uppercase;
-      letter-spacing: -0.02em;
-    }
-    .font-sub {
-      font-family: 'Space Grotesk', sans-serif;
+      text-shadow: 2px 2px 0px #000000;
     }
 
-    /* Background màu tím pastel chuẩn thiết kế */
-    body {
-      background-color: #b7a0cd;
-      color: #111;
-      overflow-x: hidden;
-      font-family: sans-serif;
+    .year-display {
+      font-size: 110px;
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: 2px;
+      text-shadow: 4px 4px 0px #000000;
+      margin-bottom: 6px;
     }
 
-    /* Hiệu ứng Floating nhẹ cho Skyeto và Chú ma */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-8px) rotate(1.5deg); }
-    }
-    @keyframes ghostFloat {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-6px) scale(1.05); }
+    .subtitle {
+      font-size: 24px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      text-shadow: 2px 2px 0px #000000;
     }
 
-    .animate-skyeto {
-      animation: floatSlow 3.5s ease-in-out infinite;
-    }
-    .animate-ghost {
-      animation: ghostFloat 2.8s ease-in-out infinite;
-    }
-
-    /* Tùy chỉnh màu sắc chính xác theo thiết kế gốc */
-    .bg-banner {
-      background-color: rgba(220, 185, 208, 0.45);
-    }
-    .bg-orange-box {
-      background-color: #f17b4c;
-    }
-    .bg-purple-box {
-      background-color: #9c67fd;
+    .countdown-board {
+      display: grid;
+      grid-template-columns: repeat(5, 126px);
+      gap: 6px;
+      border: 3px solid #ffffff;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 8px;
     }
 
-    /* Font size cho các con số đếm ngược khổng lồ */
-    .number-text {
-      font-family: 'Oswald', sans-serif;
-      font-size: clamp(4.5rem, 12vw, 9.5rem);
-      line-height: 0.85;
+    .box {
+      border: 2px solid #ffffff;
+      padding: 12px 4px;
+      text-align: center;
+      background: rgba(17, 24, 39, 0.75);
+    }
+
+    .val {
+      font-size: 38px;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-top: 6px;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .characters-row {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 185px;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .char-skyeto {
+      position: absolute;
+      bottom: 4px;
+      left: 36px;
+      width: 175px;
+      height: 165px;
+      object-fit: contain;
+    }
+
+    .char-nthwave {
+      position: absolute;
+      bottom: 4px;
+      right: 42px;
+      width: 175px;
+      height: 165px;
+      object-fit: contain;
+    }
+
+    .signature {
+      position: absolute;
+      bottom: 38px;
+      right: 48px;
+      font-size: 15px;
+      font-weight: bold;
       color: #ffffff;
+      background: rgba(0, 0, 0, 0.65);
+      border: 2px solid #ffffff;
+      padding: 3px 8px;
+      text-shadow: 1px 1px 0 #000;
+      z-index: 15;
     }
-    .sec-number-text {
-      font-family: 'Oswald', sans-serif;
-      font-size: clamp(2.2rem, 6vw, 4.2rem);
-      line-height: 0.9;
+
+    .ctrl-bar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 38px;
+      padding: 6px 12px;
+      border: 2px solid #ffffff;
+      background: rgba(0, 0, 0, 0.85);
       color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    #celebrationOverlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 16px;
+    }
+
+    #celebrationOverlay.active {
+      display: flex;
+    }
+
+    .celeb-h1 {
+      font-size: 48px;
+      color: #facc15;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .filming-note {
+      max-width: 680px;
+      font-size: 20px;
+      line-height: 1.5;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      background: rgba(17, 24, 39, 0.9);
+      padding: 14px 18px;
+    }
+
+    #signBanner {
+      display: none;
+      margin-top: 14px;
+      z-index: 15;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #signBanner.active {
+      display: flex;
+    }
+
+    #signBanner img {
+      max-width: 260px;
+      max-height: 120px;
+      object-fit: contain;
+      border: 2px solid #ffffff;
+      background: #1f2937;
+    }
+
+    .sign-caption {
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+
+    @media (max-width: 500px) {
+      .btn {
+        min-height: 44px;
+        padding: 10px 14px;
+        font-size: 13px;
+      }
     }
   </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 select-none">
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <canvas id="fwCanvas"></canvas>
 
-  <!-- Container chính giữ đúng tỷ lệ khung hình & bố cục UI gốc -->
-  <div class="relative w-full max-w-xl md:max-w-2xl bg-[#b7a0cd] aspect-square flex flex-col justify-between p-6 sm:p-10 overflow-hidden shadow-2xl rounded-xl">
-    
-    <!-- Top Ghost Doodle Icon (Phía trên bên phải) -->
-    <div class="absolute top-4 right-6 sm:right-10 w-16 sm:w-20 animate-ghost z-20 opacity-80">
-      <!-- Fallback SVG icon Ma quỷ nếu không có file ghost.png -->
-      <svg viewBox="0 0 100 100" fill="none" stroke="#2a1e27" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M 20,80 Q 20,20 50,20 Q 80,20 80,80 Q 70,70 60,80 Q 50,70 40,80 Q 30,70 20,80 Z" />
-        <path d="M 35,45 L 45,55 L 35,55 Z" fill="#2a1e27" />
-        <path d="M 65,45 L 55,55 L 65,55 Z" fill="#2a1e27" />
-        <path d="M 40,65 Q 50,75 60,65" stroke-width="6" />
-      </svg>
-    </div>
-
-    <!-- Header Title Banner -->
-    <div class="w-full mt-4 sm:mt-6 z-10">
-      <div class="bg-banner py-2 px-3 sm:px-5 -mx-6 sm:-mx-10 transform -rotate-1">
-        <h1 class="font-condensed text-3xl sm:text-5xl md:text-6xl font-black text-black tracking-tighter leading-none">
-          HAPPY NEW YEAR COUNTDOWN
-        </h1>
-        <p class="font-sub text-sm sm:text-lg font-bold text-black tracking-tight mt-1 ml-1 sm:ml-2">
-          would you survive that night &gt;:]
-        </p>
-      </div>
-    </div>
-
-    <!-- Middle Main Countdown (Days - Hours - Minutes) -->
-    <div class="grid grid-cols-3 gap-2 sm:gap-4 my-auto z-10">
-      
-      <!-- Box Days -->
-      <div class="bg-orange-box rounded-xl p-2 sm:p-4 flex flex-col justify-between items-center relative aspect-[4/5] shadow-sm">
-        <div id="days" class="number-text mt-1">00</div>
-        <span class="font-condensed text-white text-xl sm:text-3xl font-bold self-end mr-1 mb-1 lowercase">days</span>
+      <div class="ctrl-bar">
+        <button class="btn" type="button" onclick="toggleFullscreen()">⛶</button>
       </div>
 
-      <!-- Box Hours -->
-      <div class="bg-orange-box rounded-xl p-2 sm:p-4 flex flex-col justify-between items-center relative aspect-[4/5] shadow-sm">
-        <div id="hours" class="number-text mt-1">00</div>
-        <span class="font-condensed text-white text-xl sm:text-3xl font-bold self-end mr-1 mb-1 lowercase">hrs</span>
-      </div>
+      <div class="content-wrapper">
+        <h1 class="ny-title anim-tilt">NEW YEAR</h1>
+        <div id="yearText" class="year-display anim-hop">2027</div>
+        <div class="subtitle">COUNTDOWN</div>
 
-      <!-- Box Minutes -->
-      <div class="bg-orange-box rounded-xl p-2 sm:p-4 flex flex-col justify-between items-center relative aspect-[4/5] shadow-sm">
-        <div id="minutes" class="number-text mt-1">00</div>
-        <span class="font-condensed text-white text-xl sm:text-3xl font-bold self-end mr-1 mb-1 lowercase">min</span>
-      </div>
+        <div class="countdown-board">
+          <div class="box">
+            <div id="d" class="val">00</div>
+            <div class="label">DAY</div>
+          </div>
+          <div class="box">
+            <div id="h" class="val">00</div>
+            <div class="label">HOUR</div>
+          </div>
+          <div class="box">
+            <div id="m" class="val">00</div>
+            <div class="label">MINUTE</div>
+          </div>
+          <div class="box">
+            <div id="s" class="val">00</div>
+            <div class="label">SECOND</div>
+          </div>
+          <div class="box">
+            <div id="ms" class="val">00</div>
+            <div class="label">MILISECOND</div>
+          </div>
+        </div>
 
-    </div>
-
-    <!-- Bottom Section: Skyeto OC Character & Milliseconds Counter -->
-    <div class="relative w-full flex items-end justify-between min-h-[140px] sm:min-h-[180px] z-10">
-      
-      <!-- Skyeto Character Container (Bên trái) -->
-      <div class="w-32 sm:w-48 md:w-56 -ml-3 -mb-2 z-20 animate-skyeto origin-bottom-left">
-        <!-- Load skyeto.png chuẩn từ thư mục cục bộ của bạn -->
-        <img 
-          src="skyeto.png" 
-          alt="Skyeto Character" 
-          class="w-full h-auto object-contain drop-shadow-md"
-          onerror="this.onerror=null; this.parentElement.innerHTML=getSkyetoSVG();"
-        />
-      </div>
-
-      <!-- Milliseconds Purple Box (Bên phải) -->
-      <div class="bg-purple-box rounded-2xl px-4 py-3 sm:px-6 sm:py-4 shadow-md ml-auto mb-2 sm:mb-4">
-        <div class="flex items-baseline space-x-1 sm:space-x-2">
-          <span id="seconds-milli" class="sec-number-text font-black">00.000</span>
-          <span class="font-condensed text-white text-2xl sm:text-4xl font-bold lowercase">seconds</span>
+        <div id="signBanner">
+          <img
+            src="ssign.png"
+            alt="Skyeto is decorating the countdown"
+            onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'260\' height=\'100\'><rect width=\'260\' height=\'100\' fill=\'%231f2937\' stroke=\'%23ffffff\' stroke-width=\'4\'/><text x=\'130\' y=\'44\' fill=\'%23facc15\' font-size=\'14\' font-family=\'Arial\' font-weight=\'bold\' text-anchor=\'middle\'>SKYETO DECORATING</text><text x=\'130\' y=\'68\' fill=\'%23ffffff\' font-size=\'12\' font-family=\'Arial\' text-anchor=\'middle\'>Please wait a few days</text></svg>'"
+          />
+          <div class="sign-caption">Skyeto is decorating the countdown — please wait a few days.</div>
         </div>
       </div>
 
-    </div>
+      <div class="characters-row">
+        <img
+          src="sskyeto.png"
+          class="char-skyeto anim-hop"
+          alt="Skyeto"
+          onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'175\' height=\'165\'><circle cx=\'88\' cy=\'98\' r=\'55\' fill=\'%23111827\'/><polygon points=\'48,48 63,73 43,68\' fill=\'%23ef4444\'/><polygon points=\'113,48 128,73 108,68\' fill=\'%23ef4444\'/><circle cx=\'88\' cy=\'53\' r=\'12\' fill=\'none\' stroke=\'%23facc15\' stroke-width=\'3\'/></svg>'"
+        />
+        <img
+          src="nthwave.png"
+          class="char-nthwave anim-hop"
+          alt="nthwave"
+          onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'175\' height=\'165\'><circle cx=\'88\' cy=\'98\' r=\'52\' fill=\'none\' stroke=\'%23111827\' stroke-width=\'5\'/><circle cx=\'66\' cy=\'98\' r=\'15\' fill=\'none\' stroke=\'%23111827\' stroke-width=\'4\'/><circle cx=\'110\' cy=\'98\' r=\'15\' fill=\'none\' stroke=\'%23111827\' stroke-width=\'4\'/></svg>'"
+        />
+        <div class="signature">by Skyeto ❤️</div>
+      </div>
 
+      <div id="celebrationOverlay">
+        <h2 class="celeb-h1 anim-hop">HAPPY NEW YEAR 2027!</h2>
+        <div class="filming-note">
+          Skyeto is currently filming a video, and the fireworks video will be available tomorrow :D
+        </div>
+        <button class="btn" type="button" style="margin-top:8px;" onclick="closeCelebration()">BACK</button>
+      </div>
+    </div>
   </div>
 
-  <!-- JavaScript đếm ngược siêu chính xác từng Millisecond -->
   <script>
-    // Tính toán thời gian tới giao thừa năm tiếp theo
-    function getNextNewYear() {
-      const now = new Date();
-      const nextYear = now.getFullYear() + 1;
-      return new Date(`January 1, ${nextYear} 00:00:00`).getTime();
+    const viewport = document.getElementById("viewport");
+    const stage = document.getElementById("stage");
+    const fwCanvas = document.getElementById("fwCanvas");
+    const ctx = fwCanvas.getContext("2d");
+
+    const yearText = document.getElementById("yearText");
+    const dEl = document.getElementById("d");
+    const hEl = document.getElementById("h");
+    const mEl = document.getElementById("m");
+    const sEl = document.getElementById("s");
+    const msEl = document.getElementById("ms");
+    const celebrationOverlay = document.getElementById("celebrationOverlay");
+    const signBanner = document.getElementById("signBanner");
+
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const target2027 = new Date("2027-01-01T00:00:00").getTime();
+    const target2028 = new Date("2028-01-01T00:00:00").getTime();
+
+    let celebrationDismissed = false;
+
+    function resizeCanvas() {
+      fwCanvas.width = 800;
+      fwCanvas.height = 600;
+    }
+    resizeCanvas();
+
+    function fitStage() {
+      const vw = viewport.clientWidth || window.innerWidth;
+      const vh = viewport.clientHeight || window.innerHeight;
+      const scale = Math.min(vw / 800, vh / 600);
+      stage.style.transform = `scale(${scale})`;
     }
 
-    const targetTime = getNextNewYear();
+    window.addEventListener("resize", fitStage);
+    window.addEventListener("orientationchange", () => setTimeout(fitStage, 120));
+    document.addEventListener("fullscreenchange", fitStage);
+    fitStage();
 
-    const daysEl = document.getElementById('days');
-    const hoursEl = document.getElementById('hours');
-    const minutesEl = document.getElementById('minutes');
-    const secondsMilliEl = document.getElementById('seconds-milli');
+    async function toggleFullscreen() {
+      try {
+        const target = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (target.requestFullscreen) {
+            await target.requestFullscreen();
+          } else if (target.webkitRequestFullscreen) {
+            await target.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
+        }
+      } catch (err) {
+        console.log("Fullscreen unavailable:", err);
+      }
+      setTimeout(fitStage, 100);
+    }
 
-    function updateCountdown() {
-      const now = new Date().getTime();
-      const diff = targetTime - now;
+    function closeCelebration() {
+      celebrationDismissed = true;
+      celebrationOverlay.classList.remove("active");
+    }
 
-      if (diff <= 0) {
-        daysEl.innerText = '00';
-        hoursEl.innerText = '00';
-        minutesEl.innerText = '00';
-        secondsMilliEl.innerText = '00.000';
+    function renderDigits(diff) {
+      const totalMs = Math.max(0, diff);
+      const d = Math.floor(totalMs / 86400000);
+      const h = Math.floor((totalMs % 86400000) / 3600000);
+      const m = Math.floor((totalMs % 3600000) / 60000);
+      const s = Math.floor((totalMs % 60000) / 1000);
+      const ms = Math.floor((totalMs % 1000) / 10);
+
+      dEl.textContent = String(d).padStart(2, "0");
+      hEl.textContent = String(h).padStart(2, "0");
+      mEl.textContent = String(m).padStart(2, "0");
+      sEl.textContent = String(s).padStart(2, "0");
+      msEl.textContent = String(ms).padStart(2, "0");
+    }
+
+    function updateTimer() {
+      const now = Date.now();
+      const diff2027 = target2027 - now;
+
+      if (diff2027 > 0) {
+        yearText.textContent = "2027";
+        stage.classList.remove("plain-2028");
+        signBanner.classList.remove("active");
+        renderDigits(diff2027);
         return;
       }
 
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-      const millis = Math.floor(diff % 1000);
+      if (now - target2027 >= TWENTY_FOUR_HOURS_MS) {
+        yearText.textContent = "2028";
+        stage.classList.add("plain-2028");
+        signBanner.classList.add("active");
+        celebrationOverlay.classList.remove("active");
+        renderDigits(target2028 - now);
+        return;
+      }
 
-      // Format định dạng 2 chữ số & 3 chữ số cho ms
-      daysEl.innerText = String(days).padStart(2, '0');
-      hoursEl.innerText = String(hours).padStart(2, '0');
-      minutesEl.innerText = String(minutes).padStart(2, '0');
-      
-      const secStr = String(seconds).padStart(2, '0');
-      const msStr = String(millis).padStart(3, '0');
-      secondsMilliEl.innerText = `${secStr}.${msStr}`;
-
-      requestAnimationFrame(updateCountdown);
+      yearText.textContent = "2027";
+      stage.classList.remove("plain-2028");
+      signBanner.classList.remove("active");
+      renderDigits(0);
+      if (!celebrationDismissed && !celebrationOverlay.classList.contains("active")) {
+        celebrationOverlay.classList.add("active");
+        triggerFireworks();
+      }
     }
 
-    // Chạy loop cập nhật liên tục mượt mà theo tần số quét màn hình
-    requestAnimationFrame(updateCountdown);
-
-    // Fallback SVG cho Skyeto nếu thiếu file ảnh skyeto.png
-    function getSkyetoSVG() {
-      return `
-        <svg viewBox="0 0 200 200" fill="none" class="w-full h-auto">
-          <path d="M 40,110 L 10,100 M 25,85 L 25,125 M 25,105 L 70,120" stroke="#f17b4c" stroke-width="6" stroke-linecap="round"/>
-          <circle cx="100" cy="90" r="50" fill="#2b2326"/>
-          <path d="M 65,50 Q 55,20 80,40 Z" fill="#f17b4c"/>
-          <path d="M 135,50 Q 145,20 120,40 Z" fill="#f17b4c"/>
-          <path d="M 70,80 Q 90,105 100,80" stroke="#f17b4c" stroke-width="7" stroke-linecap="round"/>
-          <polygon points="125,65 130,75 140,75 132,82 135,92 125,86 115,92 118,82 110,75 120,75" fill="#fbd350"/>
-          <rect x="75" y="130" width="50" height="50" rx="10" fill="#2b2326"/>
-          <rect x="70" y="125" width="60" height="20" rx="5" fill="#99898c"/>
-        </svg>
-      `;
+    let particles = [];
+    function triggerFireworks() {
+      if (stage.classList.contains("plain-2028")) return;
+      for (let i = 0; i < 60; i++) {
+        particles.push({
+          x: 400 + (Math.random() - 0.5) * 200,
+          y: 250 + (Math.random() - 0.5) * 150,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.5) * 8,
+          color: `hsl(${Math.random() * 360}, 100%, 65%)`,
+          life: 1.0,
+          decay: 0.015 + Math.random() * 0.015
+        });
+      }
     }
+
+    function loop() {
+      updateTimer();
+
+      ctx.clearRect(0, 0, 800, 600);
+      if (!stage.classList.contains("plain-2028")) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= p.decay;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3 * p.life, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fill();
+
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        ctx.globalAlpha = 1.0;
+
+        if (celebrationOverlay.classList.contains("active") && Math.random() < 0.07) {
+          triggerFireworks();
+        }
+      }
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
